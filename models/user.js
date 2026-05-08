@@ -21,6 +21,8 @@ module.exports = db.defineModel('users', {
         allowNull: false,
         defaultValue: '0'
     },
+    allPrice: db.STRING(10),
+    allQuantity: db.STRING(10),
     groupId: db.STRING(25),
     
 });
@@ -35,26 +37,13 @@ module.exports = db.defineModel('users', {
 //     sex VARCHAR(10),
 //     province VARCHAR(10),
 //     city VARCHAR(10),
+//     allPrice VARCHAR(10),
+//     allQuantity VARCHAR(10),
 //     openid VARCHAR(100),
 //     headUrl VARCHAR(200),
 //     unionid VARCHAR(100),
 //     groupId VARCHAR(25),
 
+
 //     points VARCHAR(100) NOT NULL DEFAULT '0'
 // );
-
-
-
-let test =                                
-{
-    id:'0',
-    nickname:'test',
-    sex:1,
-    province:'test',
-    city:'test',
-    openid:'test',
-    unionid:'test',
-    createdAt:'test',
-    updatedAt:'test',
-    version:1.0
-}

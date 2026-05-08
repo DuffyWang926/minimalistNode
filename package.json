@@ -41,6 +41,7 @@
         "request-promise": "^4.2.6",
         "sequelize": "5.0.0-beta",
         "sharp": "^0.33.5",
-        "uuid": "^8.3.2"
+        "uuid": "^8.3.2",
+        "ytdl-core": "^4.11.5"
     }
 }

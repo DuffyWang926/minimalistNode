@@ -1,8 +1,8 @@
 const config = {
     dialect: 'mysql',
-    database: 'taxi', 
+    database: 'minimalist', 
     username: 'wefRoot', 
-    password: 'wefRoot', 
+    password: 'wefRoot123.', 
     host: 'localhost', 
     port: 3306 
 };

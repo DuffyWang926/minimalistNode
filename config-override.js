@@ -1,7 +1,7 @@
 var config = {
-    database: 'taxi',
+    database: 'minimalist',
     username: 'wefRoot',
-    password: 'wefRoot',
+    password: 'wefRoot123.',
     host: '192.168.1.199'
 };
 

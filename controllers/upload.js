@@ -1,147 +1,57 @@
 const sharp = require('sharp');
-const fs = require('fs')
 const path = require('path');
-const model = require('../model');
-const {baseUrl} = require('../constants/baseUrl');
-const { computePoints } = require('./public');
-var publishFn = async (ctx, next) => {
-    let body = ctx.request.body
-    let code = 200
-    console.log('body', body)
-    const {
-        title = "",
-        degree = "",
-        deliver = "",
-        address = "",
-        price = 0.00,
-        oldPrice = 0.00,
-        contact = "",
-        brand = "",
-        description = "",
-        publisher = "",
-        imgUrlList,
-        province = {},
-        city = {},
-        region = {}
-    } = body;
-    let provinceCode = province.code
-    let provinceName = province.name
-    let cityCode = city.code
-    let cityName = city.name
-    let regionCode = region.code
-    let regionName = region.name
-    let now = new Date().getTime() + ''
-
-    let productModel = model.product
-    let product = await  productModel.create({
-        title,
-        degree,
-        deliver,
-        address,
-        price,
-        oldPrice,
-        contact,
-        brand,
-        description,
-        publisher,
-        updatedAt:now,
-        provinceCode:provinceCode,
-        province:provinceName,
-        cityCode:cityCode,
-        city:cityName,
-        regionCode:regionCode,
-        region:regionName,
-        reportNum:'0',
-        reportReason:''
-    })
-    
-    //product.id 为null 查找就有
-    let products = await  productModel.findAll({
-        where: {
-            updatedAt:now
-        },
-    })
-    product = products && products[0]
-    console.log('product', product)
-    let productId = product && product.id
-    let productImgModel = model.productImgs
-    
-    for (let url of imgUrlList) {
-        await  productImgModel.create({
-            productId,
-            imagePath:url
-        })
-        // await productImgModel.update({
-        //     productId: productId, 
-        // },{
-        //     where: {
-        //         imagePath: url 
-        //     }
-        // });
-    }
-
-    await computePoints(publisher)
-
-   
-    ctx.response.body = {
-        code,
-    }
-
-};
+const { baseUrl } = require('../constants/baseUrl');
+// 引入 model 模块（根据你项目实际路径修改）
+const model = require('../model'); 
 
 var fn_upload = async (ctx, next) => {
-
-    let fileBuffer = ctx.file.buffer
-    let now = new Date().getTime() + ''
+    let fileBuffer = ctx.file.buffer;
+    // 生成一个唯一 ID，你可以用时间戳，也可以用 UUID
+    let now = new Date().getTime() + ''; 
     
-    let code = 200
-    console.log('ctx.file', ctx.file)
+    let code = 200;
     const fileExtension = ctx.file.mimetype.split('/').pop();
     
-    let filePath = baseUrl + '/product/' + now +  '.' + fileExtension
+    // 1. 拼接图片访问路径和物理保存路径
+    let filePath = baseUrl + '/product/' + now + '.' + fileExtension;
     let writePath = path.join(__dirname, '../../products/', `${now}.${fileExtension}`);
-
-    console.log('writePath', writePath)
-
     
-    try{
-        // fs.writeFile(writePath, fileBuffer, function(err) {
-        //     if (err) {
-        //         throw err;
-        //     }
-        // });
+    try {
+        // 2. 使用 sharp 处理图片 (改为 await 形式)
+        await sharp(fileBuffer)
+            .resize(200)
+            .png({ quality: 80 }) 
+            .toFile(writePath);
 
-        sharp(fileBuffer)
-            .resize(200, 200)
-            .jpeg({ quality: 80 })
-            .toFile(writePath, (err, info) => {
-            if (err) {
-                console.error(err);
-            } else {
-                console.log('Image processed:', info);
-            }
-            });
-        console.log(`Image processed and saved successfully at ${writePath}`);
-    }catch(err){
-        console.error('An error occurred during image processing:', err);
-        process.exit(1);
+        console.log(`Image saved successfully at ${writePath}`);
+
+        // 3. 写入数据库 attachments 表
+        let Attachment = model.attachments; // 获取模型
+        await Attachment.create({
+            id: now,            // 对应你模型中的 id
+            path: filePath,     // 对应你模型中的 path
+            status: 0           // 初始状态为 0 (临时)，等待后续业务逻辑“转正”
+        });
+
+        console.log(`Database record created for ${now}`);
+
+        // 4. 返回响应
+        ctx.response.body = {
+            code,
+            id: now,            // 建议把 ID 也返回给前端，方便前端提交表单时关联
+            filePath: filePath
+        };
+
+    } catch (err) {
+        console.error('Error during upload process:', err);
+        ctx.response.status = 500;
+        ctx.response.body = {
+            code: 500,
+            message: '上传失败'
+        };
     }
-    
-    // let productImgModel = model.productImgs
-    // let img = await  productImgModel.create({
-    //     productId:0,
-    //     imagePath:filePath
-    // })
-
-   
-    ctx.response.body = {
-        code,
-        filePath:filePath
-    }
-
 };
 
 module.exports = {
     'POST /taxiapi/upload': fn_upload,
-    'POST /taxiapi/publish': publishFn,
 };

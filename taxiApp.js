@@ -17,7 +17,7 @@ app.use(cors({
       if (ctx.url === '/test') {
           return false;
       }
-      return ['http://172.19.16.1:10086', 'http://192.168.0.101:10086','http://192.168.0.108:10086','http://192.168.0.106:10086','http://192.168.0.105:10086','http://www.mengshikejiwang.top','http://mengshikejiwang.top', 'https://mengshikejiwang.top'].includes(ctx.request.header.origin) ? ctx.request.header.origin : false; 
+      return ['http://192.168.0.107:10086', 'http://192.168.0.101:10086','http://192.168.0.108:10086','http://192.168.0.106:10086','http://192.168.0.105:10086','http://www.mengshikejiwang.top','https://www.mengshikejiwang.top','http://mengshikejiwang.top', 'https://mengshikejiwang.top'].includes(ctx.request.header.origin) ? ctx.request.header.origin : false; 
   },
   credentials: true,
 }));
@@ -26,5 +26,5 @@ app.use(bodyParser({
     encode: "utf-8"
   }));
 app.use(controller());
-app.listen(3001);
-console.log('app started at port 3001...');
+app.listen(3004);
+console.log('app started at port 3004...');

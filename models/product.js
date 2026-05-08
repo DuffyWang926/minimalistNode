@@ -26,6 +26,8 @@ module.exports = db.defineModel('products', {
     regionCode: db.STRING(10),
     region: db.STRING(10),
     
+    isChecked:db.INTEGER,
+    
     
 });
 
@@ -50,6 +52,7 @@ module.exports = db.defineModel('products', {
 //     cityCode VARCHAR(10),
 //     regionCode VARCHAR(10),
 //     region VARCHAR(10),
+//     isChecked INT,
 
 //     description TEXT
 //   );
